@@ -495,14 +495,9 @@ def unique_everseen(iterable, key=None):
         >>> list(unique_everseen('ABBCcAD', str.casefold))
         ['A', 'B', 'C', 'D']
 
-    Unhashable items are supported and will fall back to a slower
-    equality-based check:
-
-        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
-        [[1, 2], [3, 4]]
-
-    For best performance with unhashable objects, consider providing a
-    *key* function that returns a hashable equivalent:
+    For best performance, ensure all items are hashable. If they are not, a
+    *key* function can be provided to transform the items into hashable
+    equivalents:
 
     * For ``list`` objects, try ``key=tuple``.
     * For ``set`` objects, try ``key=frozenset``.
@@ -516,29 +511,17 @@ def unique_everseen(iterable, key=None):
     """
     seenset = set()
     seenset_add = seenset.add
-    seenlist = []
-    seenlist_add = seenlist.append
     if key is None:
         for element in iterable:
-            try:
-                if element not in seenset:
-                    seenset_add(element)
-                    yield element
-            except TypeError:
-                if element not in seenlist:
-                    seenlist_add(element)
-                    yield element
+            if element not in seenset:
+                seenset_add(element)
+                yield element
     else:
         for element in iterable:
             k = key(element)
-            try:
-                if k not in seenset:
-                    seenset_add(k)
-                    yield element
-            except TypeError:
-                if k not in seenlist:
-                    seenlist_add(k)
-                    yield element
+            if k not in seenset:
+                seenset_add(k)
+                yield element
 
 
 def unique_justseen(iterable, key=None):

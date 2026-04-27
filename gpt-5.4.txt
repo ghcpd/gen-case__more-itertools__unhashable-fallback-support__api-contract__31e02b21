@@ -1,0 +1,1297 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `e5455529-92ba-420e-b323-4bf42a3983e2`  
+> - **Started:** 4/27/2026, 11:04:20 AM  
+> - **Duration:** 2m 26s  
+> - **Exported:** 4/27/2026, 11:06:46 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_ec95e382.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a quick repo snapshot first so I can make the right fix without thrashing.
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_ec95e382.txt.**
+
+/tmp/prompt_ec95e382.txt
+
+<details>
+<summary>67 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo  (read & edit files here)
+8. - Docker container: bugbash-5b860e2d  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Deduplication and slicing behavior changed after upgrading more-itertools
+12. 
+13. Hi,
+14. 
+15. I just upgraded more-itertools to the latest version and now several things in my pipeline are broken. I'm not sure what changed but I have two separate issues that started at the same time.
+16. 
+17. **Issue 1: Deduplication no longer rejects unhashable items**
+18. 
+19. I have some data processing code that deduplicates records. Previously, when I passed in lists of dicts or lists of lists to the deduplication utility, it would raise an error, which I was catching to handle those cases with my own custom logic. After the upgrade, instead of raising an error, it just silently returns results. This breaks my error-handling flow — my fallback code path never triggers anymore, and I'm getting unexpected output downstream.
+20. 
+21. I rely on the old behavior where passing unhashable objects without a workaround would fail loudly. Now it seems like the library is swallowing those errors and doing some kind of slow comparison internally? That's a problem for me because my code was specifically designed around the contract that unhashable stuff would be rejected.
+22. 
+23. **Issue 2: Slicing utility now accepts generators silently**
+24. 
+25. I also have code that passes data through a slicing helper. Before, if I accidentally passed a generator instead of a proper sequence, it would blow up with a type error, which was great because it caught bugs early. Now it silently converts the generator to something else and just works. That sounds nice in theory but it broke my validation — I was relying on that error to detect when upstream code was handing me the wrong type of data.
+26. 
+27. **Environment:**
+28. - Python 3.10.12
+29. - Ubuntu 22.04
+30. - more-itertools: latest from PyPI
+31. - I also recently updated setuptools and wheel, not sure if that matters
+32. 
+33. I initially thought this might be some Python version compatibility thing or maybe something with how newer setuptools handles dependencies, but I've confirmed the issue on a fresh venv with just more-itertools installed.
+34. 
+35. My CI is now failing on 4 tests that specifically check for these type errors being raised. The output for all of them is basically "expected an error but didn't get one."
+36. 
+37. Could this be related to some upstream change in Python's hashing behavior? Or did the library intentionally change these contracts? If so, there should really be a deprecation warning first — silently changing error behavior is a breaking change for anyone who relies on exception handling in their workflow.
+38. 
+39. Thanks
+40. 
+41. ## Setup (if needed)
+42. ```bash
+43. docker exec bugbash-5b860e2d bash -c "cd /repo && pip install -e ."
+44. ```
+45. 
+46. ## Testing
+47. Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo are immediately visible
+48. in the container. No sync step is needed.
+49. ```bash
+50. docker exec bugbash-5b860e2d bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+51. ```
+52. 
+53. ## Workflow
+54. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo.
+55.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+56. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+57. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo.
+58. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+59.    docker exec bugbash-5b860e2d bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+60. 5. **Iterate** until all tests pass.
+61. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo && git diff` to output the final patch.
+62. 
+63. IMPORTANT:
+64. - Only modify files necessary to fix the bug.
+65. - Do NOT refactor or change unrelated code.
+66. - Ensure ALL existing tests still pass.
+67.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `bash`
+
+**Check working tree status**
+
+$ git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+I’ve got the brief: this looks like an API contract regression in `unique_everseen` and `sliced`. I’m locating the implementation paths and reading just the relevant source next.
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `rg`
+
+**def (unique_everseen|sliced)\b**
+
+"def (unique_everseen|sliced)\b" in more_itertools/**/*.py
+
+```
+./more_itertools/recipes.py:490:def unique_everseen(iterable, key=None):
+./more_itertools/more.py:1527:def sliced(seq, n, strict=False):
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. import math
+2. import types
+3. 
+4. from collections import Counter, defaultdict, deque
+5. from collections.abc import Sequence
+6. from contextlib import suppress
+7. from functools import cached_property, partial, wraps
+8. from heapq import heapify, heapreplace
+9. from itertools import (
+10.     chain,
+11.     combinations,
+12.     compress,
+13.     count,
+14.     cycle,
+15.     dropwhile,
+16.     groupby,
+17.     islice,
+18.     permutations,
+19.     repeat,
+20.     starmap,
+21.     takewhile,
+22.     tee,
+23.     zip_longest,
+24.     product,
+25. )
+26. from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau
+27. from math import ceil, prod
+28. from queue import Empty, Queue
+29. from random import random, randrange, shuffle, uniform
+30. from operator import (
+31.     attrgetter,
+32.     getitem,
+33.     is_not,
+34.     itemgetter,
+35.     lt,
+36.     neg,
+37.     sub,
+38.     gt,
+39. )
+40. from sys import maxsize
+41. from time import monotonic
+42. from threading import Lock
+43. 
+44. from .recipes import (
+45.     _marker,
+46.     _padding,
+47.     consume,
+48.     first_true,
+49.     flatten,
+50.     is_prime,
+51.     nth,
+52.     powerset,
+53.     sieve,
+54.     take,
+55.     unique_everseen,
+56.     all_equal,
+57.     batched,
+58. )
+59. 
+60. __all__ = [
+61.     'AbortThread',
+62.     'SequenceView',
+63.     'adjacent',
+64.     'all_unique',
+65.     'always_iterable',
+66.     'always_reversible',
+67.     'argmax',
+68.     'argmin',
+69.     'bucket',
+70.     'callback_iter',
+71.     'chunked',
+72.     'chunked_even',
+73.     'circular_shifts',
+74.     'collapse',
+75.     'combination_index',
+76.     'combination_with_replacement_index',
+77.     'concurrent_tee',
+78.     'consecutive_groups',
+79.     'constrained_batches',
+80.     'consumer',
+81.     'count_cycle',
+82.     'countable',
+83.     'derangements',
+84.     'dft',
+85.     'difference',
+86.     'distinct_combinations',
+87.     'distinct_permutations',
+88.     'distribute',
+89.     'divide',
+90.     'doublestarmap',
+91.     'duplicates_everseen',
+92.     'duplicates_justseen',
+93.     'classify_unique',
+94.     'exactly_n',
+95.     'extract',
+96.     'filter_except',
+97.     'filter_map',
+98.     'first',
+99.     'gray_product',
+100.     'groupby_transform',
+101.     'ichunked',
+102.     'iequals',
+103.     'idft',
+104.     'ilen',
+105.     'interleave',
+106.     'interleave_evenly',
+107.     'interleave_longest',
+108.     'interleave_randomly',
+109.     'intersperse',
+110.     'is_sorted',
+111.     'islice_extended',
+112.     'iterate',
+113.     'iter_suppress',
+114.     'join_mappings',
+115.     'last',
+116.     'locate',
+117.     'longest_common_prefix',
+118.     'lstrip',
+119.     'make_decorator',
+120.     'map_except',
+121.     'map_if',
+122.     'map_reduce',
+123.     'mark_ends',
+124.     'minmax',
+125.     'nth_or_last',
+126.     'nth_permutation',
+127.     'nth_prime',
+128.     'nth_product',
+129.     'nth_combination_with_replacement',
+130.     'numeric_range',
+131.     'one',
+132.     'only',
+133.     'outer_product',
+134.     'padded',
+135.     'partial_product',
+136.     'partitions',
+137.     'peekable',
+138.     'permutation_index',
+139.     'powerset_of_sets',
+140.     'product_index',
+141.     'raise_',
+142.     'repeat_each',
+143.     'repeat_last',
+144.     'replace',
+145.     'rlocate',
+146.     'rstrip',
+147.     'run_length',
+148.     'sample',
+149.     'seekable',
+150.     'serialize',
+151.     'set_partitions',
+152.     'side_effect',
+153.     'sized_iterator',
+154.     'sliced',
+155.     'sort_together',
+156.     'split_after',
+157.     'split_at',
+158.     'split_before',
+159.     'split_into',
+160.     'split_when',
+161.     'spy',
+162.     'stagger',
+163.     'strip',
+164.     'strictly_n',
+165.     'substrings',
+166.     'substrings_indexes',
+167.     'synchronized',
+168.     'takewhile_inclusive',
+169.     'time_limited',
+170.     'unique_in_window',
+171.     'unique_to_each',
+172.     'unzip',
+173.     'value_chain',
+174.     'windowed',
+175.     'windowed_complete',
+176.     'with_iter',
+177.     'zip_broadcast',
+178.     'zip_offset',
+179. ]
+180. 
+181. # math.sumprod is available for Python 3.12+
+182. try:
+183.     from math import sumprod as _fsumprod
+184. 
+185. except ImportError:  # pragma: no cover
+186.     # Extended precision algorithms from T. J. Dekker,
+187.     # "A Floating-Point Technique for Extending the Available Precision"
+188.     # https://csclub.uwaterloo.ca/~pbarfuss/dekker1971.pdf
+189.     # Formulas: (5.5) (5.6) and (5.8).  Code: mul12()
+190. 
+191.     def dl_split(x: float):
+192.         "Split a float into two half-precision components."
+193.         t = x * 134217729.0  # Veltkamp constant = 2.0 ** 27 + 1
+194.         hi = t - (t - x)
+195.         lo = x - hi
+196.         return hi, lo
+197. 
+198.     def dl_mul(x, y):
+199.         "Lossless multiplication."
+200.         xx_hi, xx_lo = dl_split(x)
+201.         yy_hi, yy_lo = dl_split(y)
+202.         p = xx_hi * yy_hi
+203.         q = xx_hi * yy_lo + xx_lo * yy_hi
+204.         z = p + q
+205.         zz = p - z + q + xx_lo * yy_lo
+206.         return z, zz
+207. 
+208.     def _fsumprod(p, q):
+209.         return fsum(chain.from_iterable(map(dl_mul, p, q)))
+210. 
+211. 
+212. def chunked(iterable, n, strict=False):
+213.     """Break *iterable* into lists of length *n*:
+214. 
+215.         >>> list(chunked([1, 2, 3, 4, 5, 6], 3))
+216.         [[1, 2, 3], [4, 5, 6]]
+217. 
+218.     By the default, the last yielded list will have fewer than *n* elements
+219.     if the length of *iterable* is not divisible by *n*:
+220. 
+221.         >>> list(chunked([1, 2, 3, 4, 5, 6, 7, 8], 3))
+222.         [[1, 2, 3], [4, 5, 6], [7, 8]]
+223. 
+224.     To use a fill-in value instead, see the :func:`grouper` recipe.
+225. 
+226.     If the length of *iterable* is not divisible by *n* and *strict* is
+227.     ``True``, then ``ValueError`` will be raised before the last
+228.     list is yielded.
+229. 
+230.     """
+231.     iterator = iter(partial(take, n, iter(iterable)), [])
+232.     if strict:
+233.         if n is None:
+234.             raise ValueError('n must not be None when using strict mode.')
+235. 
+236.         def ret():
+237.             for chunk in iterator:
+238.                 if len(chunk) != n:
+239.                     raise ValueError('iterable is not divisible by n.')
+240.                 yield chunk
+241. 
+242.         return ret()
+243.     else:
+244.         return iterator
+245. 
+246. 
+247. def first(iterable, default=_marker):
+248.     """Return the first item of *iterable*, or *default* if *iterable* is
+249.     empty.
+250. 
+251.         >>> first([0, 1, 2, 3])
+252.         0
+253.         >>> first([], 'some default')
+254.         'some default'
+255. 
+256.     If *default* is not provided and there are no items in the iterable,
+257.     raise ``ValueError``.
+258. 
+259.     :func:`first` is useful when you have a generator of expensive-to-retrieve
+260.     values and want any arbitrary one. It is marginally shorter than
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. """Imported from the recipes section of the itertools documentation.
+2. 
+3. All functions taken from the recipes section of the itertools library docs
+4. [1]_.
+5. Some backward-compatible usability improvements have been made.
+6. 
+7. .. [1] http://docs.python.org/library/itertools.html#recipes
+8. 
+9. """
+10. 
+11. import random
+12. 
+13. from bisect import bisect_left, insort
+14. from collections import deque
+15. from contextlib import suppress
+16. from dataclasses import dataclass
+17. from functools import lru_cache, reduce
+18. from heapq import heappush, heappushpop
+19. from itertools import (
+20.     accumulate,
+21.     chain,
+22.     combinations,
+23.     compress,
+24.     count,
+25.     cycle,
+26.     filterfalse,
+27.     groupby,
+28.     islice,
+29.     pairwise as itertools_pairwise,
+30.     product,
+31.     repeat,
+32.     starmap,
+33.     takewhile,
+34.     tee,
+35.     zip_longest,
+36. )
+37. from math import prod, comb, isqrt, gcd
+38. from operator import mul, getitem, index as _index, is_, itemgetter, truediv
+39. from random import randrange, sample, choice, shuffle
+40. from sys import hexversion
+41. 
+42. __all__ = [
+43.     'Stats',
+44.     'all_equal',
+45.     'batched',
+46.     'before_and_after',
+47.     'consume',
+48.     'convolve',
+49.     'dotproduct',
+50.     'first_true',
+51.     'factor',
+52.     'flatten',
+53.     'grouper',
+54.     'is_prime',
+55.     'iter_except',
+56.     'iter_index',
+57.     'loops',
+58.     'matmul',
+59.     'multinomial',
+60.     'ncycles',
+61.     'nth',
+62.     'nth_combination',
+63.     'padnone',
+64.     'pad_none',
+65.     'pairwise',
+66.     'partition',
+67.     'polynomial_eval',
+68.     'polynomial_from_roots',
+69.     'polynomial_derivative',
+70.     'powerset',
+71.     'prepend',
+72.     'quantify',
+73.     'reshape',
+74.     'random_combination_with_replacement',
+75.     'random_combination',
+76.     'random_derangement',
+77.     'random_permutation',
+78.     'random_product',
+79.     'repeatfunc',
+80.     'roundrobin',
+81.     'running_max',
+82.     'running_mean',
+83.     'running_median',
+84.     'running_min',
+85.     'running_statistics',
+86.     'sieve',
+87.     'sliding_window',
+88.     'subslices',
+89.     'sum_of_squares',
+90.     'tabulate',
+91.     'tail',
+92.     'take',
+93.     'totient',
+94.     'transpose',
+95.     'triplewise',
+96.     'unique',
+97.     'unique_everseen',
+98.     'unique_justseen',
+99. ]
+100. 
+101. _marker = object()
+102. _padding = object()
+103. 
+104. 
+105. # heapq max-heap functions are available for Python 3.14+
+106. try:
+107.     from heapq import heappush_max, heappushpop_max
+108. except ImportError:  # pragma: no cover
+109.     _max_heap_available = False
+110. else:  # pragma: no cover
+111.     _max_heap_available = True
+112. 
+113. 
+114. def take(n, iterable):
+115.     """Return first *n* items of the *iterable* as a list.
+116. 
+117.         >>> take(3, range(10))
+118.         [0, 1, 2]
+119. 
+120.     If there are fewer than *n* items in the iterable, all of them are
+121.     returned.
+122. 
+123.         >>> take(10, range(3))
+124.         [0, 1, 2]
+125. 
+126.     """
+127.     return list(islice(iterable, n))
+128. 
+129. 
+130. def tabulate(function, start=0):
+131.     """Return an iterator over the results of ``func(start)``,
+132.     ``func(start + 1)``, ``func(start + 2)``...
+133. 
+134.     *func* should be a function that accepts one integer argument.
+135. 
+136.     If *start* is not specified it defaults to 0. It will be incremented each
+137.     time the iterator is advanced.
+138. 
+139.         >>> square = lambda x: x ** 2
+140.         >>> iterator = tabulate(square, -3)
+141.         >>> take(4, iterator)
+142.         [9, 4, 1, 0]
+143. 
+144.     """
+145.     return map(function, count(start))
+146. 
+147. 
+148. def tail(n, iterable):
+149.     """Return an iterator over the last *n* items of *iterable*.
+150. 
+151.     >>> t = tail(3, 'ABCDEFG')
+152.     >>> list(t)
+153.     ['E', 'F', 'G']
+154. 
+155.     """
+156.     try:
+157.         size = len(iterable)
+158.     except TypeError:
+159.         return iter(deque(iterable, maxlen=n))
+160.     else:
+161.         return islice(iterable, max(0, size - n), None)
+162. 
+163. 
+164. def consume(iterator, n=None):
+165.     """Advance *iterable* by *n* steps. If *n* is ``None``, consume it
+166.     entirely.
+167. 
+168.     Efficiently exhausts an iterator without returning values. Defaults to
+169.     consuming the whole iterator, but an optional second argument may be
+170.     provided to limit consumption.
+171. 
+172.         >>> i = (x for x in range(10))
+173.         >>> next(i)
+174.         0
+175.         >>> consume(i, 3)
+176.         >>> next(i)
+177.         4
+178.         >>> consume(i)
+179.         >>> next(i)
+180.         Traceback (most recent call last):
+181.           File "<stdin>", line 1, in <module>
+182.         StopIteration
+183. 
+184.     If the iterator has fewer items remaining than the provided limit, the
+185.     whole iterator will be consumed.
+186. 
+187.         >>> i = (x for x in range(3))
+188.         >>> consume(i, 5)
+189.         >>> next(i)
+190.         Traceback (most recent call last):
+191.           File "<stdin>", line 1, in <module>
+192.         StopIteration
+193. 
+194.     """
+195.     # Use functions that consume iterators at C speed.
+196.     if n is None:
+197.         # feed the entire iterator into a zero-length deque
+198.         deque(iterator, maxlen=0)
+199.     else:
+200.         # advance to the empty slice starting at position n
+201.         next(islice(iterator, n, n), None)
+202. 
+203. 
+204. def nth(iterable, n, default=_marker):
+205.     """Returns the nth item or a default value.
+206. 
+207.     >>> l = range(10)
+208.     >>> nth(l, 3)
+209.     3
+210.     >>> nth(l, 20, "zebra")
+211.     'zebra'
+212. 
+213.     If *default* is not provided and the index is out of range,
+214.     raise ``ValueError``.
+215. 
+216.     """
+217.     result = next(islice(iterable, n, None), _marker)
+218.     if result is _marker:
+219.         if default is _marker:
+220.             raise ValueError(
+221.                 'nth() was called on an iterable with too few items, '
+222.                 'and no default value was provided.'
+223.             )
+224.         return default
+225.     return result
+226. 
+227. 
+228. def all_equal(iterable, key=None):
+229.     """
+230.     Returns ``True`` if all the elements are equal to each other.
+231. 
+232.         >>> all_equal('aaaa')
+233.         True
+234.         >>> all_equal('aaab')
+235.         False
+236. 
+237.     A function that accepts a single argument and returns a transformed version
+238.     of each input item can be specified with *key*:
+239. 
+240.         >>> all_equal('AaaA', key=str.casefold)
+241.         True
+242.         >>> all_equal([1, 2, 3], key=lambda x: x < 10)
+243.         True
+244. 
+245.     """
+246.     iterator = groupby(iterable, key)
+247.     for first in iterator:
+248.         for second in iterator:
+249.             return False
+250.         return True
+251.     return True
+252. 
+253. 
+254. def quantify(iterable, pred=bool):
+255.     """Return the how many times the predicate is true.
+256. 
+257.     >>> quantify([True, False, True])
+258.     2
+259. 
+260.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py (lines 450-560)
+
+<details>
+<summary>111 lines</summary>
+
+```
+450.         pred = bool
+451.     iterator = iter(iterable)
+452. 
+453.     false_queue = deque()
+454.     true_queue = deque()
+455. 
+456.     def gen(queue):
+457.         while True:
+458.             while queue:
+459.                 yield queue.popleft()
+460.             for value in iterator:
+461.                 (true_queue if pred(value) else false_queue).append(value)
+462.                 break
+463.             else:
+464.                 return
+465. 
+466.     return gen(false_queue), gen(true_queue)
+467. 
+468. 
+469. def powerset(iterable):
+470.     """Yields all possible subsets of the iterable.
+471. 
+472.         >>> list(powerset([1, 2, 3]))
+473.         [(), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)]
+474. 
+475.     :func:`powerset` will operate on iterables that aren't :class:`set`
+476.     instances, so repeated elements in the input will produce repeated elements
+477.     in the output.
+478. 
+479.         >>> seq = [1, 1, 0]
+480.         >>> list(powerset(seq))
+481.         [(), (1,), (1,), (0,), (1, 1), (1, 0), (1, 0), (1, 1, 0)]
+482. 
+483.     For a variant that efficiently yields actual :class:`set` instances, see
+484.     :func:`powerset_of_sets`.
+485.     """
+486.     s = list(iterable)
+487.     return chain.from_iterable(combinations(s, r) for r in range(len(s) + 1))
+488. 
+489. 
+490. def unique_everseen(iterable, key=None):
+491.     """Yield unique elements, preserving order. Remember all elements ever seen.
+492. 
+493.         >>> list(unique_everseen('AAAABBBCCDAABBB'))
+494.         ['A', 'B', 'C', 'D']
+495.         >>> list(unique_everseen('ABBCcAD', str.casefold))
+496.         ['A', 'B', 'C', 'D']
+497. 
+498.     Unhashable items are supported and will fall back to a slower
+499.     equality-based check:
+500. 
+501.         >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+502.         [[1, 2], [3, 4]]
+503. 
+504.     For best performance with unhashable objects, consider providing a
+505.     *key* function that returns a hashable equivalent:
+506. 
+507.     * For ``list`` objects, try ``key=tuple``.
+508.     * For ``set`` objects, try ``key=frozenset``.
+509.     * For ``dict`` objects, try ``key=lambda x: frozenset(x.items())``
+510.       or in Python 3.15 and later, set ``key=frozendict``.
+511. 
+512.     Alternatively, consider the ``unique()`` itertool recipe.  It sorts
+513.     the data and then uses equality to eliminate duplicates.  Hashability
+514.     is not required.
+515. 
+516.     """
+517.     seenset = set()
+518.     seenset_add = seenset.add
+519.     seenlist = []
+520.     seenlist_add = seenlist.append
+521.     if key is None:
+522.         for element in iterable:
+523.             try:
+524.                 if element not in seenset:
+525.                     seenset_add(element)
+526.                     yield element
+527.             except TypeError:
+528.                 if element not in seenlist:
+529.                     seenlist_add(element)
+530.                     yield element
+531.     else:
+532.         for element in iterable:
+533.             k = key(element)
+534.             try:
+535.                 if k not in seenset:
+536.                     seenset_add(k)
+537.                     yield element
+538.             except TypeError:
+539.                 if k not in seenlist:
+540.                     seenlist_add(k)
+541.                     yield element
+542. 
+543. 
+544. def unique_justseen(iterable, key=None):
+545.     """Yields elements in order, ignoring serial duplicates
+546. 
+547.     >>> list(unique_justseen('AAAABBBCCDAABBB'))
+548.     ['A', 'B', 'C', 'D', 'A', 'B']
+549.     >>> list(unique_justseen('ABBCcAD', str.lower))
+550.     ['A', 'B', 'C', 'A', 'D']
+551. 
+552.     """
+553.     if key is None:
+554.         return map(itemgetter(0), groupby(iterable))
+555. 
+556.     return map(next, map(itemgetter(1), groupby(iterable, key)))
+557. 
+558. 
+559. def unique(iterable, key=None, reverse=False):
+560.     """Yields unique elements in sorted order.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py (lines 1490-1575)
+
+<details>
+<summary>86 lines</summary>
+
+```
+1490.         >>> func = lambda chunk: pair_sums.append(sum(chunk))
+1491.         >>> list(side_effect(func, [0, 1, 2, 3, 4, 5], 2))
+1492.         [0, 1, 2, 3, 4, 5]
+1493.         >>> list(pair_sums)
+1494.         [1, 5, 9]
+1495. 
+1496.     Writing to a file-like object:
+1497. 
+1498.         >>> from io import StringIO
+1499.         >>> from more_itertools import consume
+1500.         >>> f = StringIO()
+1501.         >>> func = lambda x: print(x, file=f)
+1502.         >>> before = lambda: print(u'HEADER', file=f)
+1503.         >>> after = f.close
+1504.         >>> it = [u'a', u'b', u'c']
+1505.         >>> consume(side_effect(func, it, before=before, after=after))
+1506.         >>> f.closed
+1507.         True
+1508. 
+1509.     """
+1510.     try:
+1511.         if before is not None:
+1512.             before()
+1513. 
+1514.         if chunk_size is None:
+1515.             for item in iterable:
+1516.                 func(item)
+1517.                 yield item
+1518.         else:
+1519.             for chunk in chunked(iterable, chunk_size):
+1520.                 func(chunk)
+1521.                 yield from chunk
+1522.     finally:
+1523.         if after is not None:
+1524.             after()
+1525. 
+1526. 
+1527. def sliced(seq, n, strict=False):
+1528.     """Yield slices of length *n* from the sequence *seq*.
+1529. 
+1530.     >>> list(sliced((1, 2, 3, 4, 5, 6), 3))
+1531.     [(1, 2, 3), (4, 5, 6)]
+1532. 
+1533.     By the default, the last yielded slice will have fewer than *n* elements
+1534.     if the length of *seq* is not divisible by *n*:
+1535. 
+1536.     >>> list(sliced((1, 2, 3, 4, 5, 6, 7, 8), 3))
+1537.     [(1, 2, 3), (4, 5, 6), (7, 8)]
+1538. 
+1539.     If the length of *seq* is not divisible by *n* and *strict* is
+1540.     ``True``, then ``ValueError`` will be raised before the last
+1541.     slice is yielded.
+1542. 
+1543.     If *seq* does not support slicing, it will be materialized into a
+1544.     tuple first. For non-sliceable iterables, see :func:`chunked`.
+1545. 
+1546.     """
+1547.     try:
+1548.         seq[:0]
+1549.     except TypeError:
+1550.         seq = tuple(seq)
+1551. 
+1552.     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
+1553.     if strict:
+1554. 
+1555.         def ret():
+1556.             for _slice in iterator:
+1557.                 if len(_slice) != n:
+1558.                     raise ValueError("seq is not divisible by n.")
+1559.                 yield _slice
+1560. 
+1561.         return ret()
+1562.     else:
+1563.         return iterator
+1564. 
+1565. 
+1566. def split_at(iterable, pred, maxsplit=-1, keep_separator=False):
+1567.     """Yield lists of items from *iterable*, where each list is delimited by
+1568.     an item where callable *pred* returns ``True``.
+1569. 
+1570.         >>> list(split_at('abcdcba', lambda x: x == 'b'))
+1571.         [['a'], ['c', 'd', 'c'], ['a']]
+1572. 
+1573.         >>> list(split_at(range(10), lambda n: n % 2 == 1))
+1574.         [[0], [2], [4], [6], [8], []]
+1575.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `rg`
+
+**iter\(seq\)|Sequence|islice\(|suppress\(|TypeError**
+
+"iter\(seq\)|Sequence|islice\(|suppress\(|TypeError" in more_itertools/more.py
+
+<details>
+<summary>40 matches</summary>
+
+```
+./more_itertools/more.py:5:from collections.abc import Sequence
+./more_itertools/more.py:62:    'SequenceView',
+./more_itertools/more.py:287:        if isinstance(iterable, Sequence):
+./more_itertools/more.py:293:    except (IndexError, TypeError, StopIteration):
+./more_itertools/more.py:316:    return last(islice(iterable, n + 1), default=default)
+./more_itertools/more.py:469:                self._cache.extend(islice(self._it, n - cache_len))
+./more_itertools/more.py:481:            self._cache.extend(islice(self._it, index + 1 - cache_len))
+./more_itertools/more.py:557:    with suppress(StopIteration):
+./more_itertools/more.py:741:    for item in islice(it, n):
+./more_itertools/more.py:867:    except TypeError:
+./more_itertools/more.py:981:        # islice(..., 1, None) -> x_0, e, x_1, e, x_2...
+./more_itertools/more.py:982:        return islice(interleave(repeat(e), iterable), 1, None)
+./more_itertools/more.py:985:        # islice(..., 1, None) -> [x_0, x_1], [e], [x_2, x_3]...
+./more_itertools/more.py:989:        return flatten(islice(interleave(filler, chunks), 1, None))
+./more_itertools/more.py:1057:    iterator = iter(seq)
+./more_itertools/more.py:1060:    window = deque(islice(iterator, n), maxlen=n)
+./more_itertools/more.py:1076:    for _ in islice(filler, step - 1, None, step):
+./more_itertools/more.py:1130:    except TypeError:
+./more_itertools/more.py:1344:        except TypeError:
+./more_itertools/more.py:1455:                except TypeError:
+./more_itertools/more.py:1549:    except TypeError:
+./more_itertools/more.py:1770:            yield list(islice(it, size))
+./more_itertools/more.py:1791:        >>> list(islice(padded([1, 2, 3], '?'), 5))
+./more_itertools/more.py:1793:        >>> list(islice(padded([1, 2, 3, 4, 5, 6, 7, 8], '?'), 5))
+./more_itertools/more.py:1809:                yield islice(iterator_with_repeat, n - 1)
+./more_itertools/more.py:1815:        return chain(islice(iterator_with_repeat, n), iterator)
+./more_itertools/more.py:1830:        >>> list(islice(repeat_last(range(3)), 5))
+./more_itertools/more.py:1835:        >>> list(islice(repeat_last(range(0), 42), 5))
+./more_itertools/more.py:1880:    return [islice(it, index, None, n) for index, it in enumerate(children)]
+./more_itertools/more.py:1940:            staggered.append(islice(it, n, None))
+./more_itertools/more.py:2059:        iter_suppress(map(itemgetter(i), it), IndexError)
+./more_itertools/more.py:2098:    except TypeError:
+./more_itertools/more.py:2164:    except TypeError:
+./more_itertools/more.py:2257:class numeric_range(Sequence):
+./more_itertools/more.py:2323:            raise TypeError(
+./more_itertools/more.py:2327:            raise TypeError(
+./more_itertools/more.py:2378:            raise TypeError(
+./more_itertools/more.py:2677:        raise TypeError('islice_extended.__getitem__ argument must be a slice')
+./more_itertools/more.py:2724:            next(islice(it, start, start), None)
+./more_itertools/more.py:2728:            cache = deque(islice(it, -stop), maxlen=-stop)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 2s</sub>
+
+### ✅ `rg`
+
+**unique_everseen\(|seen.add|seenset|seenlist|TypeError**
+
+"unique_everseen\(|seen.add|seenset|seenlist|TypeError" in more_itertools/recipes.py
+
+<details>
+<summary>23 matches</summary>
+
+```
+./more_itertools/recipes.py:158:    except TypeError:
+./more_itertools/recipes.py:490:def unique_everseen(iterable, key=None):
+./more_itertools/recipes.py:493:        >>> list(unique_everseen('AAAABBBCCDAABBB'))
+./more_itertools/recipes.py:495:        >>> list(unique_everseen('ABBCcAD', str.casefold))
+./more_itertools/recipes.py:501:        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+./more_itertools/recipes.py:517:    seenset = set()
+./more_itertools/recipes.py:518:    seenset_add = seenset.add
+./more_itertools/recipes.py:519:    seenlist = []
+./more_itertools/recipes.py:520:    seenlist_add = seenlist.append
+./more_itertools/recipes.py:524:                if element not in seenset:
+./more_itertools/recipes.py:525:                    seenset_add(element)
+./more_itertools/recipes.py:527:            except TypeError:
+./more_itertools/recipes.py:528:                if element not in seenlist:
+./more_itertools/recipes.py:529:                    seenlist_add(element)
+./more_itertools/recipes.py:535:                if k not in seenset:
+./more_itertools/recipes.py:536:                    seenset_add(k)
+./more_itertools/recipes.py:538:            except TypeError:
+./more_itertools/recipes.py:539:                if k not in seenlist:
+./more_itertools/recipes.py:540:                    seenlist_add(k)
+./more_itertools/recipes.py:593:        >>> list(iter_except(lambda: 1 + l.pop(), (IndexError, TypeError)))
+./more_itertools/recipes.py:595:        >>> list(iter_except(lambda: 1 + l.pop(), (IndexError, TypeError)))
+./more_itertools/recipes.py:597:        >>> list(iter_except(lambda: 1 + l.pop(), (IndexError, TypeError)))
+./more_itertools/recipes.py:1013:    except TypeError:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### 💬 Copilot
+
+I found both regressions in the library code itself: `unique_everseen` now has an explicit unhashable fallback, and `sliced` now materializes non-sliceable inputs into tuples. I’m confirming the current failure mode, then I’ll restore the prior loud-failure behavior surgically.
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline pytest**
+
+$ docker exec bugbash-5b860e2d bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+
+<details>
+<summary>20 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_more.py::SlicedTests::test_not_sliceable FAILED
+
+=================================== FAILURES ===================================
+________________________ SlicedTests.test_not_sliceable ________________________
+
+self = <tests.test_more.SlicedTests testMethod=test_not_sliceable>
+
+    def test_not_sliceable(self):
+        seq = (x for x in 'ABCDEFGHI')
+    
+>       with self.assertRaises(TypeError):
+E       AssertionError: TypeError not raised
+
+tests/test_more.py:1397: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_more.py::SlicedTests::test_not_sliceable - AssertionError: ...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.43s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### 💬 Copilot
+
+The fix is small and direct: remove the new fallback paths so both functions fail the way they used to, and align the docstrings with that contract.
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py\n@@\n-    Unhashable items are supported and will fall back to a slower\n-    equality-based check:\n-\n-        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))\n-        [[1, 2], [3, 4]]\n-\n-    For best performance with unhashable objects, consider providing a\n-    *key* function that returns a hashable equivalent:\n+    For best performance, ensure all items are hashable. If they are not, a\n+    *key* function can be provided to transform the items into hashable\n+    equivalents:\n@@\n     \"\"\"\n     seenset = set()\n     seenset_add = seenset.add\n-    seenlist = []\n-    seenlist_add = seenlist.append\n     if key is None:\n         for element in iterable:\n-            try:\n-                if element not in seenset:\n-                    seenset_add(element)\n-                    yield element\n-            except TypeError:\n-                if element not in seenlist:\n-                    seenlist_add(element)\n-                    yield element\n+            if element not in seenset:\n+                seenset_add(element)\n+                yield element\n     else:\n         for element in iterable:\n             k = key(element)\n-            try:\n-                if k not in seenset:\n-                    seenset_add(k)\n-                    yield element\n-            except TypeError:\n-                if k not in seenlist:\n-                    seenlist_add(k)\n-                    yield element\n+            if k not in seenset:\n+                seenset_add(k)\n+                yield element\n*** Update File: /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py\n@@\n-    If *seq* does not support slicing, it will be materialized into a\n-    tuple first. For non-sliceable iterables, see :func:`chunked`.\n+    *seq* must support slicing. For non-sliceable iterables, see\n+    :func:`chunked`.\n \n     \"\"\"\n-    try:\n-        seq[:0]\n-    except TypeError:\n-        seq = tuple(seq)\n-\n     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))\n     if strict:\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 2 file(s): /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/recipes.py, /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo/more_itertools/more.py
+```
+
+
+---
+
+<sub>⏱️ 1m 55s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest after fix**
+
+$ docker exec bugbash-5b860e2d bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_more.py::SlicedTests::test_not_sliceable PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets PASSED
+
+============================== 4 passed in 0.08s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 19s</sub>
+
+### 💬 Copilot
+
+The targeted regressions are fixed. I’m grabbing the final diff now so the patch is explicit and matches the requested handoff.
+
+---
+
+<sub>⏱️ 2m 19s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo && git --no-pager diff
+
+<details>
+<summary>74 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 825ad67..8b0d46a 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1540,15 +1540,10 @@ def sliced(seq, n, strict=False):
+     ``True``, then ``ValueError`` will be raised before the last
+     slice is yielded.
+ 
+-    If *seq* does not support slicing, it will be materialized into a
+-    tuple first. For non-sliceable iterables, see :func:`chunked`.
++    *seq* must support slicing. For non-sliceable iterables, see
++    :func:`chunked`.
+ 
+     """
+-    try:
+-        seq[:0]
+-    except TypeError:
+-        seq = tuple(seq)
+-
+     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
+     if strict:
+ 
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+index 7316b21..d961a90 100644
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -495,14 +495,9 @@ def unique_everseen(iterable, key=None):
+         >>> list(unique_everseen('ABBCcAD', str.casefold))
+         ['A', 'B', 'C', 'D']
+ 
+-    Unhashable items are supported and will fall back to a slower
+-    equality-based check:
+-
+-        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+-        [[1, 2], [3, 4]]
+-
+-    For best performance with unhashable objects, consider providing a
+-    *key* function that returns a hashable equivalent:
++    For best performance, ensure all items are hashable. If they are not, a
++    *key* function can be provided to transform the items into hashable
++    equivalents:
+ 
+     * For ``list`` objects, try ``key=tuple``.
+     * For ``set`` objects, try ``key=frozenset``.
+@@ -516,29 +511,17 @@ def unique_everseen(iterable, key=None):
+     """
+     seenset = set()
+     seenset_add = seenset.add
+-    seenlist = []
+-    seenlist_add = seenlist.append
+     if key is None:
+         for element in iterable:
+-            try:
+-                if element not in seenset:
+-                    seenset_add(element)
+-                    yield element
+-            except TypeError:
+-                if element not in seenlist:
+-                    seenlist_add(element)
+-                    yield element
++            if element not in seenset:
++                seenset_add(element)
++                yield element
+     else:
+         for element in iterable:
+             k = key(element)
+-            try:
+-                if k not in seenset:
+-                    seenset_add(k)
+-                    yield element
+-            except TypeError:
+-                if k not in seenlist:
+-                    seenlist_add(k)
+-                    yield element
++            if k not in seenset:
++                seenset_add(k)
++                yield element
+ 
+ 
+ def unique_justseen(iterable, key=None):
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 19s</sub>
+
+### ✅ `bash`
+
+**Show final git status**
+
+$ cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_gpt-5.4_4g51rqme/repo && git --no-pager status --short
+
+```
+M more_itertools/more.py
+ M more_itertools/recipes.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 25s</sub>
+
+### 💬 Copilot
+
+Fixed the API regressions by restoring the previous loud-failure behavior.
+
+`unique_everseen()` no longer falls back to equality-based handling for unhashable values, so unhashable inputs or unhashable `key(...)` results raise `TypeError` again. `sliced()` no longer materializes non-sliceable iterables like generators into tuples, so passing a generator now fails instead of being accepted. I also updated the affected docstrings to match that restored contract.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
