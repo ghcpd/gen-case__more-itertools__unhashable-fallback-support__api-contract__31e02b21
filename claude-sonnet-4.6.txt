@@ -1,0 +1,715 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `b68c4bde-8c94-480f-8ee4-821e9be41af9`  
+> - **Started:** 4/27/2026, 11:04:20 AM  
+> - **Duration:** 2m 16s  
+> - **Exported:** 4/27/2026, 11:06:37 AM  
+
+---
+
+<sub>⏱️ 2s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_2284bf89.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_2284bf89.txt.**
+
+/tmp/prompt_2284bf89.txt
+
+<details>
+<summary>67 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo  (read & edit files here)
+8. - Docker container: bugbash-ce7ed905  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Deduplication and slicing behavior changed after upgrading more-itertools
+12. 
+13. Hi,
+14. 
+15. I just upgraded more-itertools to the latest version and now several things in my pipeline are broken. I'm not sure what changed but I have two separate issues that started at the same time.
+16. 
+17. **Issue 1: Deduplication no longer rejects unhashable items**
+18. 
+19. I have some data processing code that deduplicates records. Previously, when I passed in lists of dicts or lists of lists to the deduplication utility, it would raise an error, which I was catching to handle those cases with my own custom logic. After the upgrade, instead of raising an error, it just silently returns results. This breaks my error-handling flow — my fallback code path never triggers anymore, and I'm getting unexpected output downstream.
+20. 
+21. I rely on the old behavior where passing unhashable objects without a workaround would fail loudly. Now it seems like the library is swallowing those errors and doing some kind of slow comparison internally? That's a problem for me because my code was specifically designed around the contract that unhashable stuff would be rejected.
+22. 
+23. **Issue 2: Slicing utility now accepts generators silently**
+24. 
+25. I also have code that passes data through a slicing helper. Before, if I accidentally passed a generator instead of a proper sequence, it would blow up with a type error, which was great because it caught bugs early. Now it silently converts the generator to something else and just works. That sounds nice in theory but it broke my validation — I was relying on that error to detect when upstream code was handing me the wrong type of data.
+26. 
+27. **Environment:**
+28. - Python 3.10.12
+29. - Ubuntu 22.04
+30. - more-itertools: latest from PyPI
+31. - I also recently updated setuptools and wheel, not sure if that matters
+32. 
+33. I initially thought this might be some Python version compatibility thing or maybe something with how newer setuptools handles dependencies, but I've confirmed the issue on a fresh venv with just more-itertools installed.
+34. 
+35. My CI is now failing on 4 tests that specifically check for these type errors being raised. The output for all of them is basically "expected an error but didn't get one."
+36. 
+37. Could this be related to some upstream change in Python's hashing behavior? Or did the library intentionally change these contracts? If so, there should really be a deprecation warning first — silently changing error behavior is a breaking change for anyone who relies on exception handling in their workflow.
+38. 
+39. Thanks
+40. 
+41. ## Setup (if needed)
+42. ```bash
+43. docker exec bugbash-ce7ed905 bash -c "cd /repo && pip install -e ."
+44. ```
+45. 
+46. ## Testing
+47. Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo are immediately visible
+48. in the container. No sync step is needed.
+49. ```bash
+50. docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+51. ```
+52. 
+53. ## Workflow
+54. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo.
+55.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+56. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+57. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo.
+58. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+59.    docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+60. 5. **Iterate** until all tests pass.
+61. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo && git diff` to output the final patch.
+62. 
+63. IMPORTANT:
+64. - Only modify files necessary to fix the bug.
+65. - Do NOT refactor or change unrelated code.
+66. - Ensure ALL existing tests still pass.
+67.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools
+
+<details>
+<summary>7 lines</summary>
+
+```
+__init__.py
+__init__.pyi
+more.py
+more.pyi
+py.typed
+recipes.py
+recipes.pyi
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `grep`
+
+**unique_everseen|def sliced**
+
+"unique_everseen|def sliced" (more_itertools)
+
+<details>
+<summary>19 matches</summary>
+
+```
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.pyi:71:    'unique_everseen',
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.pyi:118:def unique_everseen(
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py:97:    'unique_everseen',
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py:490:def unique_everseen(iterable, key=None):
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py:493:        >>> list(unique_everseen('AAAABBBCCDAABBB'))
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py:495:        >>> list(unique_everseen('ABBCcAD', str.casefold))
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py:501:        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:55:    unique_everseen,
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:1527:def sliced(seq, n, strict=False):
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:3711:    generators = [unique_everseen(enumerate(pool), key=itemgetter(1))]
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:3726:                unique_everseen(
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4726:    This function is analogous to :func:`unique_everseen` and is subject to
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4771:       ``True`` otherwise (i.e. the equivalent of :func:`unique_everseen`)
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4779:    This function is analogous to :func:`unique_everseen` and is subject to
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4792:        is_unique_everseen = False
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4796:                is_unique_everseen = True
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4800:                is_unique_everseen = True
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py:4801:        yield element, is_unique_justseen, is_unique_everseen
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.pyi:307:def sliced(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py (lines 490-530)
+
+<details>
+<summary>41 lines</summary>
+
+```
+490. def unique_everseen(iterable, key=None):
+491.     """Yield unique elements, preserving order. Remember all elements ever seen.
+492. 
+493.         >>> list(unique_everseen('AAAABBBCCDAABBB'))
+494.         ['A', 'B', 'C', 'D']
+495.         >>> list(unique_everseen('ABBCcAD', str.casefold))
+496.         ['A', 'B', 'C', 'D']
+497. 
+498.     Unhashable items are supported and will fall back to a slower
+499.     equality-based check:
+500. 
+501.         >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+502.         [[1, 2], [3, 4]]
+503. 
+504.     For best performance with unhashable objects, consider providing a
+505.     *key* function that returns a hashable equivalent:
+506. 
+507.     * For ``list`` objects, try ``key=tuple``.
+508.     * For ``set`` objects, try ``key=frozenset``.
+509.     * For ``dict`` objects, try ``key=lambda x: frozenset(x.items())``
+510.       or in Python 3.15 and later, set ``key=frozendict``.
+511. 
+512.     Alternatively, consider the ``unique()`` itertool recipe.  It sorts
+513.     the data and then uses equality to eliminate duplicates.  Hashability
+514.     is not required.
+515. 
+516.     """
+517.     seenset = set()
+518.     seenset_add = seenset.add
+519.     seenlist = []
+520.     seenlist_add = seenlist.append
+521.     if key is None:
+522.         for element in iterable:
+523.             try:
+524.                 if element not in seenset:
+525.                     seenset_add(element)
+526.                     yield element
+527.             except TypeError:
+528.                 if element not in seenlist:
+529.                     seenlist_add(element)
+530.                     yield element
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py (lines 1527-1570)
+
+<details>
+<summary>44 lines</summary>
+
+```
+1527. def sliced(seq, n, strict=False):
+1528.     """Yield slices of length *n* from the sequence *seq*.
+1529. 
+1530.     >>> list(sliced((1, 2, 3, 4, 5, 6), 3))
+1531.     [(1, 2, 3), (4, 5, 6)]
+1532. 
+1533.     By the default, the last yielded slice will have fewer than *n* elements
+1534.     if the length of *seq* is not divisible by *n*:
+1535. 
+1536.     >>> list(sliced((1, 2, 3, 4, 5, 6, 7, 8), 3))
+1537.     [(1, 2, 3), (4, 5, 6), (7, 8)]
+1538. 
+1539.     If the length of *seq* is not divisible by *n* and *strict* is
+1540.     ``True``, then ``ValueError`` will be raised before the last
+1541.     slice is yielded.
+1542. 
+1543.     If *seq* does not support slicing, it will be materialized into a
+1544.     tuple first. For non-sliceable iterables, see :func:`chunked`.
+1545. 
+1546.     """
+1547.     try:
+1548.         seq[:0]
+1549.     except TypeError:
+1550.         seq = tuple(seq)
+1551. 
+1552.     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
+1553.     if strict:
+1554. 
+1555.         def ret():
+1556.             for _slice in iterator:
+1557.                 if len(_slice) != n:
+1558.                     raise ValueError("seq is not divisible by n.")
+1559.                 yield _slice
+1560. 
+1561.         return ret()
+1562.     else:
+1563.         return iterator
+1564. 
+1565. 
+1566. def split_at(iterable, pred, maxsplit=-1, keep_separator=False):
+1567.     """Yield lists of items from *iterable*, where each list is delimited by
+1568.     an item where callable *pred* returns ``True``.
+1569. 
+1570.         >>> list(split_at('abcdcba', lambda x: x == 'b'))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py (lines 530-555)
+
+<details>
+<summary>26 lines</summary>
+
+```
+530.                     yield element
+531.     else:
+532.         for element in iterable:
+533.             k = key(element)
+534.             try:
+535.                 if k not in seenset:
+536.                     seenset_add(k)
+537.                     yield element
+538.             except TypeError:
+539.                 if k not in seenlist:
+540.                     seenlist_add(k)
+541.                     yield element
+542. 
+543. 
+544. def unique_justseen(iterable, key=None):
+545.     """Yields elements in order, ignoring serial duplicates
+546. 
+547.     >>> list(unique_justseen('AAAABBBCCDAABBB'))
+548.     ['A', 'B', 'C', 'D', 'A', 'B']
+549.     >>> list(unique_justseen('ABBCcAD', str.lower))
+550.     ['A', 'B', 'C', 'A', 'D']
+551. 
+552.     """
+553.     if key is None:
+554.         return map(itemgetter(0), groupby(iterable))
+555.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Now I have a clear picture of both bugs. Let me fix them:
+
+1. **`unique_everseen`**: Remove the try/except fallback — unhashable items should raise `TypeError`
+2. **`sliced`**: Remove the try/except that silently converts non-sliceable inputs to tuples
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py
+
+```
+File /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+Now fix the docstring in `unique_everseen` too, and fix `sliced`:
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py
+
+```
+File /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/recipes.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py
+
+```
+File /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo/more_itertools/more.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### 💬 Copilot
+
+Now let's run the failing tests:
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run failing tests**
+
+$ docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+
+<details>
+<summary>12 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_more.py::SlicedTests::test_not_sliceable PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists PASSED
+tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets PASSED
+
+============================== 4 passed in 0.27s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 57s</sub>
+
+### 💬 Copilot
+
+All 4 tests pass. Let me quickly verify no other tests broke:
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/ -x -q 2>&1 | tail -20"
+
+<details>
+<summary>13 lines</summary>
+
+```
+................................................................................... [ 11%]
+......................................................... [ 19%]
+........................................................................ [ 29%]
+....................................................................................................................... [ 46%]
+..................................... [ 51%]
+.................................... [ 56%]
+.............................................................................................. [ 69%]
+.............................................................................................................. [ 84%]
+.............................................. [ 91%]
+................................... [ 96%]
+............................                                                    [100%]
+717 passed, 19896 subtests passed in 34.35s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+All 717 tests pass. Here's the final patch:
+
+---
+
+<sub>⏱️ 2m 6s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo && git diff
+
+<details>
+<summary>77 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 825ad67..9c65fbc 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1540,15 +1540,10 @@ def sliced(seq, n, strict=False):
+     ``True``, then ``ValueError`` will be raised before the last
+     slice is yielded.
+ 
+-    If *seq* does not support slicing, it will be materialized into a
+-    tuple first. For non-sliceable iterables, see :func:`chunked`.
++    If *seq* does not support slicing, a ``TypeError`` will be raised.
++    For non-sliceable iterables, see :func:`chunked`.
+ 
+     """
+-    try:
+-        seq[:0]
+-    except TypeError:
+-        seq = tuple(seq)
+-
+     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
+     if strict:
+ 
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+index 7316b21..ae738de 100644
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -495,50 +495,20 @@ def unique_everseen(iterable, key=None):
+         >>> list(unique_everseen('ABBCcAD', str.casefold))
+         ['A', 'B', 'C', 'D']
+ 
+-    Unhashable items are supported and will fall back to a slower
+-    equality-based check:
+-
+-        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+-        [[1, 2], [3, 4]]
+-
+-    For best performance with unhashable objects, consider providing a
+-    *key* function that returns a hashable equivalent:
+-
+-    * For ``list`` objects, try ``key=tuple``.
+-    * For ``set`` objects, try ``key=frozenset``.
+-    * For ``dict`` objects, try ``key=lambda x: frozenset(x.items())``
+-      or in Python 3.15 and later, set ``key=frozendict``.
+-
+-    Alternatively, consider the ``unique()`` itertool recipe.  It sorts
+-    the data and then uses equality to eliminate duplicates.  Hashability
+-    is not required.
+-
+     """
+     seenset = set()
+     seenset_add = seenset.add
+-    seenlist = []
+-    seenlist_add = seenlist.append
+     if key is None:
+         for element in iterable:
+-            try:
+-                if element not in seenset:
+-                    seenset_add(element)
+-                    yield element
+-            except TypeError:
+-                if element not in seenlist:
+-                    seenlist_add(element)
+-                    yield element
++            if element not in seenset:
++                seenset_add(element)
++                yield element
+     else:
+         for element in iterable:
+             k = key(element)
+-            try:
+-                if k not in seenset:
+-                    seenset_add(k)
+-                    yield element
+-            except TypeError:
+-                if k not in seenlist:
+-                    seenlist_add(k)
+-                    yield element
++            if k not in seenset:
++                seenset_add(k)
+:
+<command with shellId: 2 is still running after 30 seconds. The command is still running. Check the output above - if it looks like the command is waiting for input, use write_bash to provide it. Otherwise, use read_bash to continue waiting for output, or stop_bash to stop it.>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 9s</sub>
+
+### ✅ `write_bash`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "shellId": "2",
+  "input": "q",
+  "delay": 5
+}
+```
+
+</details>
+
+<details>
+<summary>77 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index 825ad67..9c65fbc 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1540,15 +1540,10 @@ def sliced(seq, n, strict=False):
+     ``True``, then ``ValueError`` will be raised before the last
+     slice is yielded.
+ 
+-    If *seq* does not support slicing, it will be materialized into a
+-    tuple first. For non-sliceable iterables, see :func:`chunked`.
++    If *seq* does not support slicing, a ``TypeError`` will be raised.
++    For non-sliceable iterables, see :func:`chunked`.
+ 
+     """
+-    try:
+-        seq[:0]
+-    except TypeError:
+-        seq = tuple(seq)
+-
+     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
+     if strict:
+ 
+diff --git a/more_itertools/recipes.py b/more_itertools/recipes.py
+index 7316b21..ae738de 100644
+--- a/more_itertools/recipes.py
++++ b/more_itertools/recipes.py
+@@ -495,50 +495,20 @@ def unique_everseen(iterable, key=None):
+         >>> list(unique_everseen('ABBCcAD', str.casefold))
+         ['A', 'B', 'C', 'D']
+ 
+-    Unhashable items are supported and will fall back to a slower
+-    equality-based check:
+-
+-        >>> list(unique_everseen([[1, 2], [3, 4], [1, 2]]))
+-        [[1, 2], [3, 4]]
+-
+-    For best performance with unhashable objects, consider providing a
+-    *key* function that returns a hashable equivalent:
+-
+-    * For ``list`` objects, try ``key=tuple``.
+-    * For ``set`` objects, try ``key=frozenset``.
+-    * For ``dict`` objects, try ``key=lambda x: frozenset(x.items())``
+-      or in Python 3.15 and later, set ``key=frozendict``.
+-
+-    Alternatively, consider the ``unique()`` itertool recipe.  It sorts
+-    the data and then uses equality to eliminate duplicates.  Hashability
+-    is not required.
+-
+     """
+     seenset = set()
+     seenset_add = seenset.add
+-    seenlist = []
+-    seenlist_add = seenlist.append
+     if key is None:
+         for element in iterable:
+-            try:
+-                if element not in seenset:
+-                    seenset_add(element)
+-                    yield element
+-            except TypeError:
+-                if element not in seenlist:
+-                    seenlist_add(element)
+-                    yield element
++            if element not in seenset:
++                seenset_add(element)
++                yield element
+     else:
+         for element in iterable:
+             k = key(element)
+-            try:
+-                if k not in seenset:
+-                    seenset_add(k)
+-                    yield element
+-            except TypeError:
+-                if k not in seenlist:
+-                    seenlist_add(k)
+-                    yield element
++            if k not in seenset:
++                seenset_add(k)
+:
+<command with id: 2 exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### 💬 Copilot
+
+**Summary of fixes:**
+
+**Root cause:** Two "helpful" fallbacks were added that silently swallowed `TypeError`s, breaking the existing API contract.
+
+**Fix 1 — `recipes.py` `unique_everseen`:** Removed the `try/except TypeError` fallback that converted unhashable items to a slower list-based deduplication. Now unhashable items raise `TypeError` as before.
+
+**Fix 2 — `more.py` `sliced`:** Removed the `try/except TypeError` block that silently materialized non-sliceable iterables (e.g., generators) into tuples. Now passing a non-sliceable input raises `TypeError` as before.
+
+All 717 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

@@ -1,0 +1,66 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo  (read & edit files here)
+- Docker container: bugbash-ce7ed905  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Deduplication and slicing behavior changed after upgrading more-itertools
+
+Hi,
+
+I just upgraded more-itertools to the latest version and now several things in my pipeline are broken. I'm not sure what changed but I have two separate issues that started at the same time.
+
+**Issue 1: Deduplication no longer rejects unhashable items**
+
+I have some data processing code that deduplicates records. Previously, when I passed in lists of dicts or lists of lists to the deduplication utility, it would raise an error, which I was catching to handle those cases with my own custom logic. After the upgrade, instead of raising an error, it just silently returns results. This breaks my error-handling flow — my fallback code path never triggers anymore, and I'm getting unexpected output downstream.
+
+I rely on the old behavior where passing unhashable objects without a workaround would fail loudly. Now it seems like the library is swallowing those errors and doing some kind of slow comparison internally? That's a problem for me because my code was specifically designed around the contract that unhashable stuff would be rejected.
+
+**Issue 2: Slicing utility now accepts generators silently**
+
+I also have code that passes data through a slicing helper. Before, if I accidentally passed a generator instead of a proper sequence, it would blow up with a type error, which was great because it caught bugs early. Now it silently converts the generator to something else and just works. That sounds nice in theory but it broke my validation — I was relying on that error to detect when upstream code was handing me the wrong type of data.
+
+**Environment:**
+- Python 3.10.12
+- Ubuntu 22.04
+- more-itertools: latest from PyPI
+- I also recently updated setuptools and wheel, not sure if that matters
+
+I initially thought this might be some Python version compatibility thing or maybe something with how newer setuptools handles dependencies, but I've confirmed the issue on a fresh venv with just more-itertools installed.
+
+My CI is now failing on 4 tests that specifically check for these type errors being raised. The output for all of them is basically "expected an error but didn't get one."
+
+Could this be related to some upstream change in Python's hashing behavior? Or did the library intentionally change these contracts? If so, there should really be a deprecation warning first — silently changing error behavior is a breaking change for anyone who relies on exception handling in their workflow.
+
+Thanks
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ce7ed905 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ce7ed905 bash -c "cd /repo && python3 -m pytest tests/test_more.py::SlicedTests::test_not_sliceable tests/test_recipes.py::UniqueEverseenTests::test_unhashable_dicts tests/test_recipes.py::UniqueEverseenTests::test_unhashable_lists tests/test_recipes.py::UniqueEverseenTests::test_unhashable_sets -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__unhashable-fallback-support__api-contract__31e02b21_claude-sonnet-4.6_3bthqshh/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

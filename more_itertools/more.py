@@ -1540,15 +1540,10 @@ def sliced(seq, n, strict=False):
     ``True``, then ``ValueError`` will be raised before the last
     slice is yielded.
 
-    If *seq* does not support slicing, it will be materialized into a
-    tuple first. For non-sliceable iterables, see :func:`chunked`.
+    If *seq* does not support slicing, a ``TypeError`` will be raised.
+    For non-sliceable iterables, see :func:`chunked`.
 
     """
-    try:
-        seq[:0]
-    except TypeError:
-        seq = tuple(seq)
-
     iterator = takewhile(len, (seq[i : i + n] for i in count(0, n)))
     if strict:
 
